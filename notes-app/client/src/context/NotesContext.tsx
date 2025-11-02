@@ -13,6 +13,14 @@ type NotesContextValue = {
   clearNotes: () => void;
   dbConnected: boolean;
   dbError?: string | null;
+  // new features
+  searchTerm?: string;
+  setSearchTerm?: (s: string) => void;
+  selectedNote?: Note | null;
+  setSelectedNote?: (n: Note | null) => void;
+  pinNote?: (id: string) => void;
+  unpinNote?: (id: string) => void;
+  exportNotes?: () => void;
 };
 
 const NotesContext = createContext<NotesContextValue | undefined>(undefined);
@@ -44,6 +52,8 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [dbConnected, setDbConnected] = useState<boolean>(false);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
 
   useEffect(() => {
@@ -94,6 +104,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 content: (sn as any).content || '',
                 createdAt: (sn as any).createdAt ? String((sn as any).createdAt) : new Date().toISOString(),
                 updatedAt: (sn as any).updatedAt ? String((sn as any).updatedAt) : undefined,
+                pinned: (sn as any).pinned || false,
               })));
             }
           } catch (err) {
@@ -152,6 +163,31 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return result;
   }, []);
 
+  const pinNote = useCallback((id: string) => {
+    setNotes((prev) => prev.map(n => n.id === id ? { ...n, pinned: true } : n));
+  }, []);
+
+  const unpinNote = useCallback((id: string) => {
+    setNotes((prev) => prev.map(n => n.id === id ? { ...n, pinned: false } : n));
+  }, []);
+
+  const exportNotes = useCallback(() => {
+    try {
+      const data = JSON.stringify(notes, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notes-export.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {}
+  }, [notes]);
+
+  // importNotes removed per request (import feature disabled)
+
   const deleteNote = useCallback((id: string) => {
     setNotes((prev: Note[]) => prev.filter((n) => n.id !== id));
   }, []);
@@ -159,7 +195,22 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const clearNotes = useCallback(() => setNotes([]), []);
 
   return (
-    <NotesContext.Provider value={{ notes, addNote, updateNote, deleteNote, clearNotes, dbConnected, dbError }}>
+    <NotesContext.Provider value={{
+      notes,
+      addNote,
+      updateNote,
+      deleteNote,
+      clearNotes,
+      dbConnected,
+      dbError,
+      searchTerm,
+      setSearchTerm,
+      selectedNote,
+      setSelectedNote,
+      pinNote,
+      unpinNote,
+  exportNotes,
+    }}>
       {children}
     </NotesContext.Provider>
   );

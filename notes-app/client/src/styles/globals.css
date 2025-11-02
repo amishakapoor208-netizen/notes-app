@@ -42,3 +42,37 @@ body{
 button[disabled]{ opacity:0.6; cursor:not-allowed }
 
 @media (max-width:600px){ .home-container{ padding:12px } .home-container h1{ font-size:1.25rem } .search{ min-width:140px } }
+
+/* Dark theme */
+:root[data-theme='dark']{
+  --bg:#0b1220;
+  --accent:#60a5fa;
+  --muted:#94a3b8;
+  --card:#071427;
+  color-scheme: dark;
+}
+
+body[data-theme='dark'], html[data-theme='dark'], :root[data-theme='dark'] {
+  background: linear-gradient(180deg,#071427 0%, #071830 100%);
+  color: #e6eef8;
+}
+
+/* make controls visible in dark */
+:root[data-theme='dark'] .note-card{ background:var(--card); border:1px solid rgba(255,255,255,0.04) }
+
+/* UI polish */
+.note-card{ transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease }
+.note-card:hover{ transform: translateY(-6px); box-shadow: 0 14px 36px rgba(2,6,23,0.12); border-color: rgba(2,6,23,0.06) }
+.new-note{ font-weight:600; box-shadow: 0 6px 18px rgba(37,99,235,0.14); transition: transform 160ms ease }
+.new-note:hover{ transform: translateY(-2px) }
+.ghost{ background:transparent; border:1px solid rgba(2,6,23,0.06); padding:8px 10px; margin-left:6px }
+.search{ transition: box-shadow 160ms ease, transform 160ms ease }
+.search:focus{ box-shadow: 0 6px 28px rgba(37,99,235,0.12); transform: translateY(-1px); outline:none }
+.note-editor{ transition: box-shadow 180ms ease }
+.note-editor:focus-within{ box-shadow: 0 12px 40px rgba(2,6,23,0.06) }
+
+/* small responsive tweaks */
+@media (max-width:900px){
+  .notes-list{ grid-template-columns: repeat(auto-fill,minmax(200px,1fr)) }
+}
+
